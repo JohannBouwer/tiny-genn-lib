@@ -56,6 +56,10 @@ uv run --group notebooks marimo edit examples/quickstart_marimo.py
 [SMT](https://smt.readthedocs.io)'s GENN on five SMT benchmark problems (Rosenbrock,
 Branin, Robot arm, Water flow, Wing weight).
 
+[`examples/mmm/`](examples/mmm/) uses pruned GENNs as surrogates of a Bayesian
+marketing-mix model (pymc-marketing) for fast, risk-aware budget optimisation. It is a
+separate uv project, because pymc-marketing needs Python ≥ 3.12.
+
 Without gradient data, call `fit(x, y)`: the same pruning then works on a value-only net.
 
 ### Selecting the pruned size

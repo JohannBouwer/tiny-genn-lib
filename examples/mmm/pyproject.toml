@@ -1,0 +1,18 @@
+[project]
+name = "tiny-genn-mmm-example"
+version = "0.0.0"
+description = "Surrogate-based budget optimisation of a pymc-marketing MMM with pruned GENNs (example, not packaged)."
+requires-python = ">=3.12"
+dependencies = [
+    "marimo>=0.25.2",
+    "matplotlib>=3.10",
+    "scipy>=1.14",
+    "pymc-marketing==1.5.0",  # pinned: the notebook uses BudgetOptimizer._objective_and_grad
+    "tiny-genn",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+tiny-genn = { path = "../..", editable = true }
