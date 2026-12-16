@@ -1,6 +1,7 @@
 # Structured pruning of GENNs
 
-Implementation: `src/tiny_genn/prune.py`. Demo: `notebooks/pruning.py`.
+Implementation: `src/tiny_genn/prune.py`. Interactive demo: `examples/quickstart_marimo.py`
+(`uv run --group notebooks marimo edit examples/quickstart_marimo.py`).
 
 ## Goal
 

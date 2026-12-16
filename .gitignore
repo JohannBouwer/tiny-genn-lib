@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# marimo session cache
+__marimo__/

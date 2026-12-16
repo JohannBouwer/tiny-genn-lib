@@ -34,6 +34,11 @@ Issues = "https://github.com/JohannBouwer/tiny-genn-lib/issues"
 dev = [
     "pytest>=8",
 ]
+notebooks = [
+    "marimo>=0.25.2",
+    "matplotlib>=3.10.9",
+    "smt>=2.15.1",
+]
 
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]
