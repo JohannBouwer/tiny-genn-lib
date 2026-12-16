@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First standalone release, split out of the tiny-genn paper repository.
+
+- `TorchGENN`: tanh MLP fitted to values and gradients (Sobolev loss, optional group lasso, Adam then L-BFGS), SMT-style `predict_values` / `predict_derivatives`.
+- Structured pruning: `prune`, `prune_path`, `select_from_path`, `refit`, `reinit`, `debias`, `remove_neurons`.
+- `TorchGENN.to_module()`: standalone `nn.Sequential` with input/output scaling folded in, for deployment.
+- `fit` now rejects multi-output `y` and mis-shaped `dy`; an unfitted model raises a clear `RuntimeError`.
