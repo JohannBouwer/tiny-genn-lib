@@ -419,25 +419,29 @@ def _(cached, design, mmm_mu, mmm_sd, mo, np, time):
 
 @app.cell
 def _(TorchGENN, cached, np, prune, refit, samples, time):
+    # Pruning starting points per GENN. 1 is fastest; the library default (5) gives a more
+    # stable pruned size, at proportionally higher build cost.
+    N_INITS = 1
+
     def _fit_one(target):
         tr, va = samples["train"], samples["val"]
         g = "g" + target
         t0 = time.perf_counter()
         wide = TorchGENN(hidden=[32, 32], group_lambd=1e-5).fit(tr["x"], tr[target], tr[g])
-        small, history = prune(wide, va["x"], va[target], va[g], n_inits=3)
+        small, history = prune(wide, va["x"], va[target], va[g], n_inits=N_INITS)
         final = refit(small, np.vstack([tr["x"], va["x"]]), np.concatenate([tr[target], va[target]]),
                       np.vstack([tr[g], va[g]]))
         return {"model": final, "wide_params": wide.n_params, "seconds": time.perf_counter() - t0}
 
-    genn_mu = cached("genn_mu", lambda: _fit_one("mu"))
-    genn_sd = cached("genn_sd", lambda: _fit_one("sd"))
+    genn_mu = cached(f"genn_mu_i{N_INITS}", lambda: _fit_one("mu"))
+    genn_sd = cached(f"genn_sd_i{N_INITS}", lambda: _fit_one("sd"))
     build_s = samples["seconds"] + genn_mu["seconds"] + genn_sd["seconds"]
-    return build_s, genn_mu, genn_sd
+    return N_INITS, build_s, genn_mu, genn_sd
 
 
 @app.cell
 def _(
-    C_GENN, FAINT, N_TEST, N_TRAIN, N_VAL, build_s, genn_mu, genn_sd, mo, np, plt, samples,
+    C_GENN, FAINT, N_INITS, N_TEST, N_TRAIN, N_VAL, build_s, genn_mu, genn_sd, mo, np, plt, samples,
 ):
     def _rel(a, b):
         return float(np.linalg.norm(a - b) / np.linalg.norm(b))
@@ -480,8 +484,8 @@ def _(
 
         {N_TRAIN} training + {N_VAL} validation allocations, each with μ, σ and their
         10-dimensional gradients from the MMM. That is 11 constraints per point. For each
-        target, a wide `[32, 32]` GENN is fitted, pruned (validation set, 1-SE rule, 3
-        initializations) and refitted on all {N_TRAIN + N_VAL} points. Errors are relative L2
+        target, a wide `[32, 32]` GENN is fitted, pruned (validation set, 1-SE rule, {N_INITS}
+        initialization{'s' if N_INITS > 1 else ''}) and refitted on all {N_TRAIN + N_VAL} points. Errors are relative L2
         errors on **{N_TEST} held-out allocations** sampled from the MMM.
         """),
         mo.ui.table(_rows, selection=None, pagination=False),
@@ -628,7 +632,7 @@ def _(
 
 
 @app.cell
-def _(B_MAX, B_MIN, cached, genn_objective, mmm_F, mmm_objective, mo, np, optimise, x0_for):
+def _(B_MAX, B_MIN, N_INITS, cached, genn_objective, mmm_F, mmm_objective, mo, np, optimise, x0_for):
     SWEEP_B = np.linspace(B_MIN, B_MAX, 9)          # includes the historical total
     SWEEP_LAM = [0.0, 0.5, 1.0, 2.0]
 
@@ -647,7 +651,7 @@ def _(B_MAX, B_MIN, cached, genn_objective, mmm_F, mmm_objective, mo, np, optimi
                          "F_mmm": f_m, "F_genn": f_g, "regret": (f_m - f_g) / abs(f_m)})
         return {"rows": rows, "measured": np.datetime64("now").astype(str)}
 
-    sweep = cached(f"sweep_scaled_{len(SWEEP_B)}x{len(SWEEP_LAM)}", _run)
+    sweep = cached(f"sweep_scaled_{len(SWEEP_B)}x{len(SWEEP_LAM)}_i{N_INITS}", _run)
     return SWEEP_LAM, sweep
 
 
