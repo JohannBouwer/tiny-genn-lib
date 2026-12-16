@@ -3742,7 +3742,7 @@ dev = [{ name = "pytest", specifier = ">=8" }]
 notebooks = [
     { name = "marimo", specifier = ">=0.25.2" },
     { name = "matplotlib", specifier = ">=3.10.9" },
-    { name = "smt", specifier = ">=2.15.1" },
+    { name = "smt", specifier = ">=2.13" },
 ]
 
 [[package]]

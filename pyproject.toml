@@ -37,7 +37,7 @@ dev = [
 notebooks = [
     "marimo>=0.25.2",
     "matplotlib>=3.10.9",
-    "smt>=2.15.1",
+    "smt>=2.13",  # 2.15 needs NumPy 2 on Python 3.10, which torch 2.1 (our floor) cannot use
 ]
 
 [build-system]
