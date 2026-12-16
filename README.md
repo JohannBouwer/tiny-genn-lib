@@ -44,7 +44,18 @@ dy_hat = final.predict_gradients(x_new)
 net = final.to_module()  # nn.Sequential, raw x -> raw y; gradients via autograd
 ```
 
-A runnable version is in [`examples/quickstart.py`](examples/quickstart.py).
+A runnable version is in [`examples/quickstart.py`](examples/quickstart.py). For an interactive
+walk-through that shows the network shrinking round by round, open the marimo notebook
+[`examples/quickstart_marimo.py`](examples/quickstart_marimo.py):
+
+```bash
+uv run --group notebooks marimo edit examples/quickstart_marimo.py
+```
+
+[`examples/smt_comparison.py`](examples/smt_comparison.py) compares tiny-genn with
+[SMT](https://smt.readthedocs.io)'s GENN on five SMT benchmark problems (Rosenbrock,
+Branin, Robot arm, Water flow, Wing weight).
+
 Without gradient data, call `fit(x, y)`: the same pruning then works on a value-only net.
 
 ### Selecting the pruned size
